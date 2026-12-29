@@ -172,9 +172,11 @@ It gets these environment variables:
 
 ## Development
 
-Needs Node.js 24 (see `.nvmrc`) and Yarn 1.
+Needs Node.js 24 (see `.nvmrc`). Corepack, which ships with it, provides the Yarn 1
+version pinned in `package.json`.
 
 ```sh
+corepack enable
 yarn install
 yarn test
 yarn build    # compiles src into lib
