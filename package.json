@@ -1,7 +1,7 @@
 {
   "name": "@itesaurabh/react-native-version-up",
   "version": "1.2.0",
-  "description": "Increase version and build number in your React Native CLI app for package.json and both platforms (ios && android) with one command",
+  "description": "Bump the app version and build number of your React Native CLI app with one command. Updates package.json, iOS (MARKETING_VERSION, CURRENT_PROJECT_VERSION) and Android (versionName, versionCode), then commits and tags.",
   "main": "index.js",
   "private": false,
   "scripts": {
@@ -13,11 +13,35 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ITESaurabh/react-native-version-up.git"
+    "url": "git+https://github.com/ITESaurabh/react-native-version-up.git"
+  },
+  "homepage": "https://github.com/ITESaurabh/react-native-version-up#readme",
+  "bugs": {
+    "url": "https://github.com/ITESaurabh/react-native-version-up/issues"
   },
   "keywords": [
+    "react-native",
+    "react-native-cli",
     "react native version",
-    "react native version up"
+    "react native version up",
+    "version",
+    "versioning",
+    "version-bump",
+    "bump-version",
+    "app-version",
+    "build-number",
+    "semver",
+    "release",
+    "git-tag",
+    "ios",
+    "android",
+    "xcode",
+    "gradle",
+    "versionCode",
+    "versionName",
+    "MARKETING_VERSION",
+    "CURRENT_PROJECT_VERSION",
+    "cli"
   ],
   "author": "ITESaurabh",
   "license": "ISC",

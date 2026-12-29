@@ -78,6 +78,14 @@ Then add a script to your app's `package.json`, and check that it has a `version
 
 With npm, put `--` before the options: `npm run version:up -- --patch`.
 
+These are the values it changes:
+
+| File | Version | Build number |
+|---|---|---|
+| `package.json` | `version` | |
+| iOS: `project.pbxproj` | `MARKETING_VERSION` | `CURRENT_PROJECT_VERSION` |
+| Android: `build.gradle` | `versionName` | `versionCode` |
+
 It asks before changing any files, and again before the git commit and tag.
 
 <details>
