@@ -1,7 +1,7 @@
 {
   "name": "@itesaurabh/react-native-version-up",
-  "version": "1.1.4",
-  "description": "Increase version and build number in your react native app for package.json and both platforms (ios && android) with one command",
+  "version": "1.2.0",
+  "description": "Increase version and build number in your React Native CLI app for package.json and both platforms (ios && android) with one command",
   "main": "index.js",
   "private": false,
   "scripts": {

@@ -1,33 +1,90 @@
-## Acknowledgements
+<h1 align="center">react-native-version-up</h1>
 
-This package is a fork of [@gdulik/react-native-version-up](https://github.com/gdulik/react-native-version-up), which itself was forked from the original [react-native-version-up](https://github.com/gustarus/react-native-version-up) created by [gustarus](https://github.com/gustarus).
+<p align="center">
+  <b>The easiest way to bump your React Native CLI app's version and build number.</b><br>
+  One command updates <code>package.json</code>, iOS and Android, then commits and tags it for you.<br>
+  No opening Xcode, no editing Gradle files, no config.
+</p>
 
-Special thanks to:
-- **[gustarus](https://github.com/gustarus)** - Original creator of react-native-version-up
-- **[gdulik](https://github.com/gdulik)** - For their contributions and improvements to the library
+<p align="center">
+  <a href="https://www.npmjs.com/package/@itesaurabh/react-native-version-up"><b>npm</b></a>
+  &nbsp;·&nbsp;
+  <a href="#install"><b>Install</b></a>
+  &nbsp;·&nbsp;
+  <a href="#options">Options</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+  &nbsp;·&nbsp;
+  <a href="https://discord.gg/DaKyJ3q9rF">Discord</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/ITESaurabh/react-native-version-up/issues">Report a problem</a>
+</p>
 
-**Please, create pull request to this project if you improve something!**
-**It will help us to create a high-quality package together.**
+## Requirements
 
-# React native version upper
+- A React Native CLI project, React Native 0.71 or newer
+- Node.js 12 or newer
 
-Increase `major`, `minor` or `patch` part of the version or `build` number in your app in package.json and in ios and android projects with one command.
+**Expo is not supported yet.** Expo keeps the version in `app.json`, which this
+tool doesn't change.
+
+<details>
+<summary>My app was created before React Native 0.71</summary>
+
+Android works as it is. On iOS, the version is written directly in `Info.plist`,
+so do this once:
+
+1. In `ios/<your app>/Info.plist`, set `CFBundleShortVersionString` to
+   `$(MARKETING_VERSION)` and `CFBundleVersion` to `$(CURRENT_PROJECT_VERSION)`.
+2. In Xcode, select your app target and set **Version** and **Build** in the
+   **General** tab.
+
+If your `Info.plist` already has those two values, there is nothing to do.
+</details>
+
+## Install
+
+```sh
+yarn add -D @itesaurabh/react-native-version-up
+```
+
+Or with npm:
+
+```sh
+npm install --save-dev @itesaurabh/react-native-version-up
+```
+
+Then add a script to your app's `package.json`, and check that it has a `version`:
+
+```json
+{
+  "name": "your-project-name",
+  "version": "1.0.0",
+  "scripts": {
+    "version:up": "node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js"
+  }
+}
+```
+
+## Usage
+
+| Command | Version | Build numbers |
+|---|---|---|
+| `yarn version:up --major` | 1.4.1 → 2.0.0 | + 1 |
+| `yarn version:up --minor` | 1.4.1 → 1.5.0 | + 1 |
+| `yarn version:up --patch` | 1.4.1 → 1.4.2 | + 1 |
+| `yarn version:up` | stays the same | + 1 |
+| `yarn version:up --patch --build 50` | 1.4.1 → 1.4.2 | 50 on both platforms |
+
+With npm, put `--` before the options: `npm run version:up -- --patch`.
+
+It asks before changing any files, and again before the git commit and tag.
+
+<details>
+<summary>What a run looks like</summary>
 
 ```
-node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js --patch -m 'commit message'
-```
-
-With this script you can:
-
-- Increase `major`, `minor` or `patch` part in the version or `build` number.
-- Make a git commit with version changes.
-- Make a git tag with new version.
-
-## Example
-
-```bash
-> yarn run version:up --patch
-$ node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js "--patch"
+$ yarn version:up --patch
 
 I'm going to increase the version in:
   - package.json (./package.json);
@@ -54,95 +111,34 @@ Updating versions
 
 I'm ready to cooperate with the git!
   I want to make a commit with message:
-    "release 1.4.2: increase versions and build numbers"
+    "release 1.4.2-7: increase versions and build numbers"
   I want to add a tag:
-    "v1.4.2"
+    "v1.4.2-7"
   Do you allow me to do this? [y/n] y
   Commit with files added. Run "git push".
 
 Done!
 ```
+</details>
 
-## Installation
-
-```
-yarn add -D @itesaurabh/react-native-version-up
-```
-
-Or via npm:
-
-```
-npm install @itesaurabh/react-native-version-up --save-dev
-```
-
-## Usage
-
-**1. Add command in the section `scripts` in the `package.json`**
-
-```json
-{
-  "name": "your-project-name",
-  "scripts": {
-    "version:up": "node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js"
-  }
-}
-```
-
-**2. Make sure you have defined the version**
-
-```json
-{
-  "name": "your-project-name",
-  "version": "1.0.0",
-  "scripts": {
-    "version:up": "node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js"
-  }
-}
-```
-
-**3. Commit the package.json (optional)**
-
-```bash
-git add package.json
-git commit -m 'version:up command added'
-```
-
-**4. Increase version when needed**
-
-```bash
-yarn version:up --major
-```
-
-Or via npm:
-
-```bash
-npm run version:up -- --major
-```
+The `-7` in the commit message and the tag is the iOS build number. It is left out when that number is 1.
 
 ## Options
 
-You can pass option name and value with following syntax (remember to put `--` before options if you are using npm, with yarn this is not needed):
+| Option | Value | What it does |
+|---|---|---|
+| `--major` | | Raises the first number and resets the other two |
+| `--minor` | | Raises the second number and resets the last |
+| `--patch` | | Raises the last number |
+| `--build` | number | Sets the build number on both platforms. Default: each platform's current number + 1 |
+| `--message`, `-m` | text | Commit message. Default: `release <version>-<build>: increase versions and build numbers` |
+| `--postBump` | command | Runs a command [before the commit](#run-your-own-command) |
+| `--skipTag` | | Commits without creating a tag |
+| `--pathToPackage` | path | Default: `./package.json` |
+| `--pathToPbxproj` | path | Default: the only `.xcodeproj` in `./ios`. If there are several or none, `./ios/<package name>.xcodeproj/project.pbxproj` |
+| `--pathToGradle` | path | Default: `./android/app/build.gradle` |
 
-```
-yarn version:up --flag value
-```
-
-| **Option**                     | **Type** | **Default value**                                           | **Description**                                           |
-| ------------------------------ | -------- | ----------------------------------------------------------- | --------------------------------------------------------- |
-| **`--major`**                  | `flag`   |                                                             | Increase `major` version:<br/>**0**.0.0 -> **1**.0.0      |
-| **`--minor`**                  | `flag`   |                                                             | Increase `minor` version:<br/>0.**0**.0 -> 0.**1**.0      |
-| **`--patch`**                  | `flag`   |                                                             | Increase `patch` version:<br/>0.0.**0** -> 0.0.**1**      |
-| **`--build`**                  | `flag`   |                                                             | Increase `build` number:<br/>0.0.0(**1**) -> 0.0.0(**2**) |
-| **`--message` or `-m`**        | `string` | `"release ${version}: increase versions and build numbers"` | Custom commit message.                                    |
-| **`--pathToPackage './path'`** | `string` | `./package.json`                                            | Path to `package.json` file in your project.              |
-| **`--pathToPbxproj './path'`** | `string` | The project in `./ios`, or `./ios/${package.name}.xcodeproj/project.pbxproj` when there is none or several | Path to `project.pbxproj` file (ios project). |
-| **`--pathToGradle './path'`**  | `string` | `./android/app/build.gradle`                                | Path to `build.gradle` file (android project).            |
-| **`--postBump 'command'`**     | `string` |                                                             | Command to run after the version changes and before the git commit. See below. |
-| **`--skipTag`**                | `flag`   |                                                             | Commit without creating a git tag.                        |
-
-## Run your own command after the bump
-
-`--postBump` runs a command once the version files have changed, before the question about the git commit. Use it for work that belongs with a new version, such as updating a changelog:
+### Run your own command
 
 ```json
 {
@@ -152,13 +148,50 @@ yarn version:up --flag value
 }
 ```
 
-To include the files it changes in the version commit, run `git add` on them in your command. The commit takes everything that is staged.
+The command runs in the same terminal, so it can ask its own questions. To put
+the files it changes into the version commit, run `git add` on them in your
+command; the commit takes everything that is staged. If the command exits with
+an error, nothing is committed and the version files stay changed.
 
-The command runs in the same terminal, so it can ask its own questions. If it exits with an error, nothing is committed; the version files stay changed. It gets these environment variables:
+It gets these environment variables:
 
-| **Variable**                  | **Example** |
-| ----------------------------- | ----------- |
-| `VERSION_UP_VERSION`          | `1.4.2`     |
-| `VERSION_UP_PREVIOUS_VERSION` | `1.4.1`     |
-| `VERSION_UP_ANDROID_BUILD`    | `31`        |
-| `VERSION_UP_IOS_BUILD`        | `7`         |
+| Variable | Example |
+|---|---|
+| `VERSION_UP_VERSION` | `1.4.2` |
+| `VERSION_UP_PREVIOUS_VERSION` | `1.4.1` |
+| `VERSION_UP_ANDROID_BUILD` | `31` |
+| `VERSION_UP_IOS_BUILD` | `7` |
+
+## Development
+
+Needs Node.js 24 (see `.nvmrc`) and Yarn 1.
+
+```sh
+yarn install
+yarn test
+yarn build    # compiles src into lib
+```
+
+`lib` is committed, so run `yarn build` after changing `src` and include the
+result in your pull request.
+
+## Help
+
+- [ITE Dojo on Discord](https://discord.gg/DaKyJ3q9rF) for questions and support.
+- [Report a bug or ask for a feature](https://github.com/ITESaurabh/react-native-version-up/issues).
+  Mention your operating system, React Native and Node.js versions, and the
+  command you ran.
+
+Pull requests are welcome.
+
+## Credits
+
+[gustarus](https://github.com/gustarus) created the original
+[react-native-version-up](https://github.com/gustarus/react-native-version-up).
+This package is a fork of
+[gdulik's version](https://github.com/gdulik/react-native-version-up), which
+added separate iOS and Android build numbers and `.pbxproj` support.
+
+## License
+
+[ISC](LICENSE)

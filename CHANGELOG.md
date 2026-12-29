@@ -9,18 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > - [gdulik/react-native-version-up](https://github.com/gdulik/react-native-version-up)
 > - [gustarus/react-native-version-up](https://github.com/gustarus/react-native-version-up)
 
-## [Unreleased]
+## [v1.2.0] - 2026-12-29
 
 ### Added
 
-- New option `--postBump` to run a command after the version changes and before the git commit
-- New option `--skipTag` to commit without creating a tag
-- The files already staged are listed before the git commit, since they go into it
+- Added `--postBump`, which runs your own command after the version changes and before the git commit.
+- Added `--skipTag`, which commits without creating a tag.
+- Added a list of the files you have already staged to the commit question, since they go into the commit.
+
+### Changed
+
+- Improved finding the iOS project: the only one in `./ios` is used, whatever its name.
 
 ### Fixed
 
-- Fixed the git commit failing on Windows
-- Fixed the iOS version missing from the git commit on macOS when the Xcode project and `package.json` names differ in capitals. The project in `./ios` is now found by itself
+- Fixed the git commit failing on Windows.
+- Fixed the iOS version missing from the git commit on macOS when the Xcode project and `package.json` names differ in capitals.
+
+## [v1.1.4] - 2025-12-05
+
+No changes in the tool.
 
 ## [1.1.3] - 2025-12-05
 
