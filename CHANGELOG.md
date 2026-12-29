@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > - [gdulik/react-native-version-up](https://github.com/gdulik/react-native-version-up)
 > - [gustarus/react-native-version-up](https://github.com/gustarus/react-native-version-up)
 
+## [Unreleased]
+
+### Added
+
+- New option `--postBump` to run a command after the version changes and before the git commit
+- New option `--skipTag` to commit without creating a tag
+- The files already staged are listed before the git commit, since they go into it
+
+### Fixed
+
+- Fixed the git commit failing on Windows
+
 ## [1.1.3] - 2025-12-05
 
 ### Changed

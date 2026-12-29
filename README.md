@@ -137,3 +137,28 @@ yarn version:up --flag value
 | **`--pathToPackage './path'`** | `string` | `./package.json`                                            | Path to `package.json` file in your project.              |
 | **`--pathToPbxproj './path'`** | `string` | `./ios/${package.name}.xcodeproj/project.pbxproj`           | Path to `project.pbxproj` file (ios project).             |
 | **`--pathToGradle './path'`**  | `string` | `./android/app/build.gradle`                                | Path to `build.gradle` file (android project).            |
+| **`--postBump 'command'`**     | `string` |                                                             | Command to run after the version changes and before the git commit. See below. |
+| **`--skipTag`**                | `flag`   |                                                             | Commit without creating a git tag.                        |
+
+## Run your own command after the bump
+
+`--postBump` runs a command once the version files have changed, before the question about the git commit. Use it for work that belongs with a new version, such as updating a changelog:
+
+```json
+{
+  "scripts": {
+    "version:up": "node ./node_modules/@itesaurabh/react-native-version-up/lib/index.js --postBump \"node scripts/changelog.js\""
+  }
+}
+```
+
+To include the files it changes in the version commit, run `git add` on them in your command. The commit takes everything that is staged.
+
+The command runs in the same terminal, so it can ask its own questions. If it exits with an error, nothing is committed; the version files stay changed. It gets these environment variables:
+
+| **Variable**                  | **Example** |
+| ----------------------------- | ----------- |
+| `VERSION_UP_VERSION`          | `1.4.2`     |
+| `VERSION_UP_PREVIOUS_VERSION` | `1.4.1`     |
+| `VERSION_UP_ANDROID_BUILD`    | `31`        |
+| `VERSION_UP_IOS_BUILD`        | `7`         |

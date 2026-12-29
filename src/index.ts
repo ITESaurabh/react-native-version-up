@@ -3,10 +3,15 @@ import * as readline from 'readline';
 import helpers from './utils/helpers';
 import log from './utils/log';
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
+// Closed after each question, so the post bump command can use the terminal.
+const ask = (question: string) =>
+  new Promise<string>((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.question(question, (answer) => {
+      rl.close();
+      resolve(answer);
+    });
+  });
 
 const argv = yargs
   .options({
@@ -19,6 +24,8 @@ const argv = yargs
     pathToPbxproj: { type: 'string' },
     m: { type: 'string' },
     message: { type: 'string' },
+    postBump: { type: 'string' },
+    skipTag: { type: 'boolean', default: false },
   })
   .parseSync();
 
@@ -65,21 +72,20 @@ if (version === versionCurrent && (iosBuild === iosBuildCurrent || androidBuild 
   process.exit();
 }
 
-const chain = new Promise<void>((resolve, reject) => {
+const confirmVersion = async () => {
   log.line();
 
   if (versions.length !== 3) {
     log.warning(`I can't understand format of the version "${versionCurrent}".`);
   }
 
-  const question = log.info(`Use "${version}" as the next version? [y/n] `, 0, true);
-  rl.question(question, (answer) => {
-    // eslint-disable-next-line prefer-promise-reject-errors
-    answer.match(/^y(es)?$/i) ? resolve() : reject('Process canceled.');
-  });
-});
+  const answer = await ask(log.info(`Use "${version}" as the next version? [y/n] `, 0, true));
+  if (!answer.match(/^y(es)?$/i)) {
+    throw 'Process canceled.';
+  }
+};
 
-const update = chain
+const update = confirmVersion()
   .then(() => {
     log.notice('\nUpdating versions');
   })
@@ -102,27 +108,46 @@ const update = chain
     log.success(`Version and build number in android project (gradle file) changed.`, 2);
   });
 
-const commit = update.then(async () => {
+const postBump = update.then(() => {
+  if (!argv.postBump) {
+    return;
+  }
+
+  log.notice(`\nRunning the post bump command`);
+  log.info(argv.postBump, 1);
+  log.line();
+
+  const exitCode = helpers.runCommand(argv.postBump, {
+    VERSION_UP_VERSION: version,
+    VERSION_UP_PREVIOUS_VERSION: versionCurrent,
+    VERSION_UP_ANDROID_BUILD: String(androidBuild),
+    VERSION_UP_IOS_BUILD: String(iosBuild),
+  });
+  if (exitCode !== 0) {
+    process.exitCode = 1;
+    throw `The post bump command ended with code ${exitCode}, so nothing was committed. The version is already changed.`;
+  }
+});
+
+const commit = postBump.then(async () => {
   log.notice(`\nI'm ready to cooperate with the git!`);
   log.info('I want to make a commit with message:', 1);
   log.info(`"${message}"`, 2);
-  log.info(`I want to add a tag:`, 1);
-  if (iosBuild > 1) {
-    log.info(`"v${version}-${iosBuild}"`, 2);
-  } else {
-    log.info(`"v${version}"`, 2);
+  const staged = helpers.stagedFiles();
+  if (staged.length) {
+    log.info('It also includes the files you have staged:', 1);
+    staged.forEach((file) => log.info(file, 2));
+  }
+  const tag = argv.skipTag ? null : helpers.tagName(version, iosBuild);
+  if (tag) {
+    log.info(`I want to add a tag:`, 1);
+    log.info(`"${tag}"`, 2);
   }
 
-  const question = log.info(`Do you allow me to do this? [y/n] `, 1, true);
-  const answer = await new Promise<string>((resolve) => {
-    rl.question(question, resolve);
-  });
+  const answer = await ask(log.info(`Do you allow me to do this? [y/n] `, 1, true));
   if (answer.match(/^y(es)?$/i)) {
-    return helpers
-      .commitVersionIncrease(version, iosBuild, message, [pathToPackage, pathToPbxproj, pathToGradle])
-      .then(() => {
-        log.success(`Commit with files added. Run "git push".`, 1);
-      });
+    helpers.commitVersionIncrease(message, [pathToPackage, pathToPbxproj, pathToGradle], tag);
+    log.success(`Commit with files added. Run "git push".`, 1);
   } else {
     log.warning(`Skipped.`, 1);
   }
@@ -135,7 +160,4 @@ commit
   .catch((e) => {
     log.line();
     log.error(e);
-  })
-  .finally(() => {
-    rl.close();
   });

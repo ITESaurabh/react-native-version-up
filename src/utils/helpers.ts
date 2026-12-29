@@ -1,6 +1,5 @@
 import { writeFileSync, readFileSync } from 'fs';
-import type { ExecException } from 'child_process';
-import { exec } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 
 const helpers = {
   versions(raw: string) {
@@ -61,34 +60,32 @@ const helpers = {
     writeFileSync(pathToFile, content, 'utf8');
   },
 
-  commitVersionIncrease(version: string, build: number, message: string, pathsToAdd: string[] = []) {
-    return new Promise<void>((resolve, reject) => {
-      if (build > 1) {
-        exec(
-          `git add ${pathsToAdd.join(
-            ' '
-          )} && git commit -m '${message}' && git tag -a v${version}-${build} -m '${message}'`,
-          (error: ExecException) => {
-            if (error) {
-              reject(error);
-              return;
-            }
-            resolve();
-          }
-        );
-      } else {
-        exec(
-          `git add ${pathsToAdd.join(' ')} && git commit -m '${message}' && git tag -a v${version} -m '${message}'`,
-          (error: ExecException) => {
-            if (error) {
-              reject(error);
-              return;
-            }
-            resolve();
-          }
-        );
-      }
+  tagName(version: string, build: number) {
+    return build > 1 ? `v${version}-${build}` : `v${version}`;
+  },
+
+  runCommand(command: string, env: Record<string, string> = {}) {
+    const { status } = spawnSync(command, {
+      shell: true,
+      stdio: 'inherit',
+      env: { ...process.env, ...env },
     });
+    return status ?? 1;
+  },
+
+  stagedFiles() {
+    const { stdout } = spawnSync('git', ['diff', '--cached', '--name-only'], { encoding: 'utf8' });
+    return (stdout || '').split('\n').filter(Boolean);
+  },
+
+  commitVersionIncrease(message: string, pathsToAdd: string[], tag: string | null = null) {
+    // No shell here: cmd.exe doesn't treat '...' as quotes.
+    const git = (...args: string[]) => execFileSync('git', args, { stdio: 'pipe' });
+    git('add', ...pathsToAdd);
+    git('commit', '-m', message);
+    if (tag) {
+      git('tag', '-a', tag, '-m', message);
+    }
   },
 };
 

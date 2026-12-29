@@ -42,6 +42,17 @@ describe('Helpers module', () => {
     });
   });
 
+  test('Tag name', () => {
+    expect(helpers.tagName('1.4.2', 7)).toBe('v1.4.2-7');
+    expect(helpers.tagName('1.4.2', 1)).toBe('v1.4.2');
+  });
+
+  test('Run command returns the exit code and passes variables', () => {
+    const command = 'node -e "process.exit(Number(process.env.VERSION_UP_TEST))"';
+    expect(helpers.runCommand(command, { VERSION_UP_TEST: '0' })).toBe(0);
+    expect(helpers.runCommand(command, { VERSION_UP_TEST: '3' })).toBe(3);
+  });
+
   test('Get build number from gradle', () => {
     expect(helpers.getBuildNumberFromGradle(pathToGradle)).toBe(27);
   });

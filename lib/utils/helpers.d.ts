@@ -7,6 +7,9 @@ declare const helpers: {
     changeVersionInPackage(pathToFile: string, version: string): void;
     changeVersionAndBuildInPbxproj(pathToFile: string, version: string, build: number): void;
     changeVersionAndBuildInGradle(pathToFile: string, version: string, build: number): void;
-    commitVersionIncrease(version: string, build: number, message: string, pathsToAdd?: string[]): Promise<void>;
+    tagName(version: string, build: number): string;
+    runCommand(command: string, env?: Record<string, string>): number;
+    stagedFiles(): string[];
+    commitVersionIncrease(message: string, pathsToAdd: string[], tag?: string | null): void;
 };
 export default helpers;
