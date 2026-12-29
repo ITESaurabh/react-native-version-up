@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the git commit failing on Windows
+- Fixed the iOS version missing from the git commit on macOS when the Xcode project and `package.json` names differ in capitals. The project in `./ios` is now found by itself
 
 ## [1.1.3] - 2025-12-05
 

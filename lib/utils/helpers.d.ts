@@ -2,6 +2,7 @@ declare const helpers: {
     versions(raw: string): string[];
     version(raw: string, flag: boolean, reset?: boolean): number;
     getPackageInfo(pathToFile: string): any;
+    findPbxproj(pathToIos: string, name: string): string;
     getBuildNumberFromGradle(pathToGradle: string): number;
     getBuildNumberFromPbxproj(pathToPbxproj: string): number;
     changeVersionInPackage(pathToFile: string, version: string): void;

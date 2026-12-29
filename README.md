@@ -135,7 +135,7 @@ yarn version:up --flag value
 | **`--build`**                  | `flag`   |                                                             | Increase `build` number:<br/>0.0.0(**1**) -> 0.0.0(**2**) |
 | **`--message` or `-m`**        | `string` | `"release ${version}: increase versions and build numbers"` | Custom commit message.                                    |
 | **`--pathToPackage './path'`** | `string` | `./package.json`                                            | Path to `package.json` file in your project.              |
-| **`--pathToPbxproj './path'`** | `string` | `./ios/${package.name}.xcodeproj/project.pbxproj`           | Path to `project.pbxproj` file (ios project).             |
+| **`--pathToPbxproj './path'`** | `string` | The project in `./ios`, or `./ios/${package.name}.xcodeproj/project.pbxproj` when there is none or several | Path to `project.pbxproj` file (ios project). |
 | **`--pathToGradle './path'`**  | `string` | `./android/app/build.gradle`                                | Path to `build.gradle` file (android project).            |
 | **`--postBump 'command'`**     | `string` |                                                             | Command to run after the version changes and before the git commit. See below. |
 | **`--skipTag`**                | `flag`   |                                                             | Commit without creating a git tag.                        |

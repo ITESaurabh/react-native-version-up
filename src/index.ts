@@ -33,7 +33,7 @@ const pathToRoot: string = process.cwd();
 const pathToPackage: string = argv.pathToPackage || `${pathToRoot}/package.json`;
 const info = helpers.getPackageInfo(pathToPackage);
 
-const pathToPbxproj: string = argv.pathToPbxproj || `${pathToRoot}/ios/${info.name}.xcodeproj/project.pbxproj`;
+const pathToPbxproj: string = argv.pathToPbxproj || helpers.findPbxproj(`${pathToRoot}/ios`, info.name);
 const pathToGradle: string = argv.pathToGradle || `${pathToRoot}/android/app/build.gradle`;
 
 // getting next version

@@ -1,4 +1,4 @@
-import { writeFileSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, writeFileSync, readFileSync } from 'fs';
 import { execFileSync, spawnSync } from 'child_process';
 
 const helpers = {
@@ -18,6 +18,14 @@ const helpers = {
 
   getPackageInfo(pathToFile: string) {
     return JSON.parse(readFileSync(pathToFile, 'utf8'));
+  },
+
+  // Reads the real folder name: with the wrong capitals macOS opens it, but `git add` skips it.
+  findPbxproj(pathToIos: string, name: string) {
+    const files = existsSync(pathToIos) ? readdirSync(pathToIos) : [];
+    const projects = files.filter((file) => file.endsWith('.xcodeproj'));
+    const project = projects.length === 1 ? projects[0] : `${name}.xcodeproj`;
+    return `${pathToIos}/${project}/project.pbxproj`;
   },
 
   getBuildNumberFromGradle(pathToGradle: string) {

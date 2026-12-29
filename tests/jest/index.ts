@@ -1,3 +1,6 @@
+import { mkdirSync, mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import colorize, { COLORS, OPTIONS } from '../../src/utils/colorize';
 import helpers from '../../src/utils/helpers';
 import log from '../../src/utils/log';
@@ -40,6 +43,21 @@ describe('Helpers module', () => {
         '@itesaurabh/react-native-version-up': '1.1.0',
       },
     });
+  });
+
+  test('Find the Xcode project', () => {
+    const ios = mkdtempSync(join(tmpdir(), 'version-up-'));
+    expect(helpers.findPbxproj(ios, 'testapp')).toBe(`${ios}/testapp.xcodeproj/project.pbxproj`);
+
+    mkdirSync(`${ios}/TestApp.xcodeproj`);
+    mkdirSync(`${ios}/Pods/Pods.xcodeproj`, { recursive: true });
+    expect(helpers.findPbxproj(ios, 'testapp')).toBe(`${ios}/TestApp.xcodeproj/project.pbxproj`);
+
+    mkdirSync(`${ios}/Other.xcodeproj`);
+    expect(helpers.findPbxproj(ios, 'testapp')).toBe(`${ios}/testapp.xcodeproj/project.pbxproj`);
+    rmSync(ios, { recursive: true });
+
+    expect(helpers.findPbxproj(ios, 'testapp')).toBe(`${ios}/testapp.xcodeproj/project.pbxproj`);
   });
 
   test('Tag name', () => {
